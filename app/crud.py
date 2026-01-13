@@ -9,7 +9,8 @@ async def add_item(session: AsyncSession, item: ORM_OBJ):
     try:
         await session.commit()
     except IntegrityError as err:
-        raise HTTPException(409, "Item already exists")
+        await session.rollback()
+        raise HTTPException(status_code=409, detail="Элемент уже существует")
 
 
 async def get_item_by_id(
@@ -17,7 +18,7 @@ async def get_item_by_id(
 ) -> ORM_OBJ:
     orm_obj = await session.get(orm_cls, item_id)
     if orm_obj is None:
-        raise HTTPException(404, f"Advertisement with id {item_id} not found")
+        raise HTTPException(status_code=404, detail=f"Объявление с id {item_id} не найдено")
     return orm_obj
 
 
